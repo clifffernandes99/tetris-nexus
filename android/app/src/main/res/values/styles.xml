@@ -1,0 +1,7 @@
+<resources>
+    <style name="Theme.TetrisNexus" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#060b14</item>
+        <item name="android:statusBarColor">#060b14</item>
+        <item name="android:navigationBarColor">#060b14</item>
+    </style>
+</resources>

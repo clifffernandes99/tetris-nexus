@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+  <meta name="theme-color" content="#070d18" />
+  <title>TETRIS // NEXUS</title>
+  <meta name="description" content="Futuristic 100-level Tetris with shifting biomes, difficulty modes, player profiles, local 2P and AI multiplayer." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Animated Biome Background Layer -->
+  <canvas id="bg-canvas" aria-hidden="true"></canvas>
+  <div class="bg-vignette" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- Top Futuristic Telemetry Header -->
+    <header class="topbar">
+      <div class="brand-group">
+        <button id="brand-home-btn" type="button" class="brand-btn" aria-label="Return to main hub">
+          <span class="brand-mark" aria-hidden="true">
+            <span></span><span></span><span></span><span></span>
+          </span>
+          <span class="brand-title">TETRIS<span class="brand-sep">//</span><span class="brand-sub">NEXUS</span></span>
+        </button>
+        <div id="biome-chip" class="biome-chip" title="Current level biome">
+          <span class="biome-dot" aria-hidden="true"></span>
+          <span id="biome-chip-text">LV 1–10 · Arctic Orbital</span>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="profile-open-btn" type="button" class="profile-pill" aria-label="Open player profiles">
+          <span id="header-avatar" class="avatar-slot" aria-hidden="true"></span>
+          <span class="profile-pill-meta">
+            <span id="header-profile-name" class="profile-pill-name">Pilot</span>
+            <span id="header-profile-rank" class="profile-pill-rank">Cadet · LV 1</span>
+          </span>
+        </button>
+
+        <button id="sound-btn" type="button" class="icon-btn" aria-pressed="true" aria-label="Toggle sound effects">
+          <svg id="sound-on-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+          <svg id="sound-off-icon" aria-hidden="true" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+
+        <button id="ghost-btn" type="button" class="chip-btn" aria-pressed="true" aria-label="Toggle ghost piece guide">
+          Ghost
+        </button>
+
+        <button id="pause-btn" type="button" class="chip-btn hidden" aria-label="Pause game">
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" fill="currentColor">
+            <rect x="6" y="4" width="4" height="16" rx="1"></rect>
+            <rect x="14" y="4" width="4" height="16" rx="1"></rect>
+          </svg>
+          <span>Pause</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main View Router -->
+    <main class="main-stage">
+      <!-- ==================== HUB / MENU VIEW ==================== -->
+      <section id="view-hub" class="view-hub" aria-label="Game lobby">
+        <div class="hub-grid">
+          <!-- Left: Hero + Mode Launch -->
+          <div class="hub-hero glass-panel">
+            <div class="hub-eyebrow">100-LEVEL PROTOCOL · 10 BIOMES</div>
+            <h1 class="hub-title">Stack beyond the orbit.</h1>
+            <p class="hub-copy">
+              Climb through 100 accelerating levels as the atmosphere and tile palettes evolve every ten tiers. Play solo or battle head-to-head.
+            </p>
+
+            <!-- Mode Selector -->
+            <div class="control-block">
+              <div class="control-label">Mode</div>
+              <div class="segmented" role="group" aria-label="Game mode">
+                <button type="button" class="seg-btn active" data-mode="single" aria-pressed="true">
+                  <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>
+                  Solo Climb
+                </button>
+                <button type="button" class="seg-btn" data-mode="ai" aria-pressed="false">
+                  <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="7" width="16" height="12" rx="3"/><path d="M12 3v4M9 12h.01M15 12h.01M9 16h6"/></svg>
+                  VS AI Rival
+                </button>
+                <button type="button" class="seg-btn" data-mode="local2p" aria-pressed="false">
+                  <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="8" r="3"/><path d="M2 20a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.5"/><path d="M14.5 20a4.5 4.5 0 0 1 7.5-3.4"/></svg>
+                  2P Local VS
+                </button>
+              </div>
+            </div>
+
+            <!-- Difficulty Selector -->
+            <div class="control-block">
+              <div class="control-label">
+                <span>Difficulty</span>
+                <span id="diff-meta" class="control-meta">1.0× speed · 500ms lock</span>
+              </div>
+              <div class="segmented" role="group" aria-label="Difficulty level">
+                <button type="button" class="seg-btn" data-diff="relaxed" aria-pressed="false">Relaxed</button>
+                <button type="button" class="seg-btn active" data-diff="classic" aria-pressed="true">Classic</button>
+                <button type="button" class="seg-btn" data-diff="pro" aria-pressed="false">Pro</button>
+                <button type="button" class="seg-btn" data-diff="apex" aria-pressed="false">Apex</button>
+              </div>
+            </div>
+
+            <!-- Starting Level 1–100 -->
+            <div class="control-block">
+              <div class="control-label">
+                <label for="start-level-range">Starting Level</label>
+                <span id="start-level-readout" class="control-meta mono">LV 01 / 100 · Arctic Orbital</span>
+              </div>
+              <input id="start-level-range" type="range" min="1" max="100" value="1" class="neon-slider" />
+              <div id="biome-jump-strip" class="biome-jump-strip" role="group" aria-label="Quick biome jump"></div>
+            </div>
+
+            <!-- Optional P2 Profile selector for Local 2P -->
+            <div id="p2-profile-row" class="control-block hidden">
+              <div class="control-label">
+                <label for="p2-profile-select">Player 2 Profile</label>
+                <span class="control-meta">Keyboard: Arrows · Enter · / · Shift</span>
+              </div>
+              <select id="p2-profile-select" class="nexus-select"></select>
+            </div>
+
+            <!-- Primary CTA -->
+            <div class="hub-cta-row">
+              <button id="launch-btn" type="button" class="primary-btn">
+                <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                <span id="launch-btn-text">Launch Mission</span>
+              </button>
+              <button id="hub-controls-btn" type="button" class="secondary-btn">Controls</button>
+            </div>
+          </div>
+
+          <!-- Right: Profile Telemetry & Biome Preview -->
+          <div class="hub-side">
+            <div class="glass-panel pilot-summary-card">
+              <div class="card-head">
+                <h2 class="section-label">Active Pilot</h2>
+                <button id="manage-profiles-btn" type="button" class="link-btn">Manage / Create</button>
+              </div>
+              <div class="pilot-summary-top">
+                <div id="hub-avatar" class="avatar-lg" aria-hidden="true"></div>
+                <div class="pilot-summary-info">
+                  <div id="hub-profile-name" class="pilot-name">Pilot</div>
+                  <div id="hub-profile-rank" class="pilot-rank">Cadet</div>
+                  <div class="xp-bar-wrap" aria-label="Pilot XP progress">
+                    <div id="hub-xp-fill" class="xp-bar-fill"></div>
+                  </div>
+                  <div id="hub-xp-text" class="xp-text mono">0 / 500 XP</div>
+                </div>
+              </div>
+              <div class="stats-grid-4">
+                <div class="mini-stat">
+                  <span class="mini-stat-label">Best</span>
+                  <span id="hub-best" class="mini-stat-val mono">0</span>
+                </div>
+                <div class="mini-stat">
+                  <span class="mini-stat-label">Max LV</span>
+                  <span id="hub-max-level" class="mini-stat-val mono">1</span>
+                </div>
+                <div class="mini-stat">
+                  <span class="mini-stat-label">Lines</span>
+                  <span id="hub-lines" class="mini-stat-val mono">0</span>
+                </div>
+                <div class="mini-stat">
+                  <span class="mini-stat-label">VS W–L</span>
+                  <span id="hub-record" class="mini-stat-val mono">0–0</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="glass-panel biome-preview-card">
+              <div class="card-head">
+                <h2 class="section-label">Biome Preview</h2>
+                <span id="preview-biome-range" class="mono muted-xs">LV 1–10</span>
+              </div>
+              <div id="preview-biome-name" class="biome-preview-title">Arctic Orbital</div>
+              <p id="preview-biome-desc" class="biome-preview-desc">Cryo-slate horizon with high-clarity orbital cyan tiles.</p>
+              <div id="preview-swatch-row" class="swatch-row" aria-label="Tetromino tile palette preview"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== PLAY VIEW (SINGLE & MULTIPLAYER) ==================== -->
+      <section id="view-play" class="view-play hidden" aria-label="Active game arena">
+        <div id="arena-grid" class="arena-grid mode-single">
+          <!-- Player 1 Arena -->
+          <div id="p1-arena" class="player-arena">
+            <!-- Left Rail (Hold + Stats) -->
+            <aside class="side-rail left-rail" aria-label="Player 1 hold and telemetry">
+              <div class="glass-panel compact-card hold-card">
+                <div class="card-head-tight">
+                  <span class="section-label">Hold</span>
+                  <kbd class="kbd hide-mobile" id="p1-hold-key">C</kbd>
+                </div>
+                <canvas id="p1-hold-canvas" width="96" height="60" class="mini-canvas" aria-label="Player 1 held piece"></canvas>
+              </div>
+
+              <div class="glass-panel compact-card stats-card">
+                <div class="telemetry-item">
+                  <span class="t-label">Score</span>
+                  <span id="p1-score" class="t-value mono">0</span>
+                </div>
+                <div class="telemetry-item">
+                  <span class="t-label">Level</span>
+                  <span id="p1-level" class="t-value mono">1 / 100</span>
+                </div>
+                <div class="progress-track" aria-label="Level progress">
+                  <div id="p1-level-fill" class="progress-fill"></div>
+                </div>
+                <div class="telemetry-row">
+                  <div class="telemetry-item">
+                    <span class="t-label">Lines</span>
+                    <span id="p1-lines" class="t-value-sm mono">0</span>
+                  </div>
+                  <div class="telemetry-item">
+                    <span id="p1-best-label" class="t-label">Best</span>
+                    <span id="p1-best" class="t-value-sm mono">0</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Mobile Next compact card -->
+              <div class="glass-panel compact-card mobile-next-card">
+                <div class="card-head-tight">
+                  <span class="section-label">Next</span>
+                </div>
+                <canvas id="p1-next-mobile" width="76" height="60" class="mini-canvas-sm" aria-label="Next piece"></canvas>
+              </div>
+            </aside>
+
+            <!-- Playfield Wrapper -->
+            <div class="board-frame glass-panel">
+              <div class="player-banner">
+                <span id="p1-banner-name" class="banner-name">P1</span>
+                <span id="p1-banner-badge" class="banner-badge mono">CLASSIC</span>
+              </div>
+              <div class="board-body">
+                <div class="garbage-meter" aria-label="Incoming garbage lines">
+                  <div id="p1-garbage-fill" class="garbage-fill"></div>
+                </div>
+                <div id="p1-canvas-wrap" class="canvas-wrap">
+                  <canvas id="p1-canvas" width="300" height="600" aria-label="Player 1 Tetris board"></canvas>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Rail (Next Queue + Compact Keys) -->
+            <aside class="side-rail right-rail" aria-label="Player 1 next queue">
+              <div class="glass-panel compact-card next-card">
+                <span class="section-label">Next</span>
+                <canvas id="p1-next-canvas" width="108" height="220" class="next-canvas" aria-label="Upcoming pieces"></canvas>
+              </div>
+              <div id="p1-keys-card" class="glass-panel compact-card keys-card">
+                <span class="section-label">Keys</span>
+                <div id="p1-keys-list" class="keys-list"></div>
+              </div>
+            </aside>
+          </div>
+
+          <!-- Center VS Badge (hidden in single player) -->
+          <div id="vs-divider" class="vs-divider hidden" aria-hidden="true">
+            <span class="vs-pill">VS</span>
+            <span id="match-timer" class="vs-timer mono">00:00</span>
+          </div>
+
+          <!-- Player 2 / AI Arena (hidden in single player) -->
+          <div id="p2-arena" class="player-arena hidden">
+            <aside class="side-rail left-rail" aria-label="Opponent hold and telemetry">
+              <div class="glass-panel compact-card hold-card">
+                <div class="card-head-tight">
+                  <span class="section-label">Hold</span>
+                  <kbd class="kbd hide-mobile" id="p2-hold-key">⇧</kbd>
+                </div>
+                <canvas id="p2-hold-canvas" width="96" height="60" class="mini-canvas" aria-label="Opponent held piece"></canvas>
+              </div>
+              <div class="glass-panel compact-card stats-card">
+                <div class="telemetry-item">
+                  <span class="t-label">Score</span>
+                  <span id="p2-score" class="t-value mono">0</span>
+                </div>
+                <div class="telemetry-item">
+                  <span class="t-label">Level</span>
+                  <span id="p2-level" class="t-value mono">1 / 100</span>
+                </div>
+                <div class="progress-track">
+                  <div id="p2-level-fill" class="progress-fill"></div>
+                </div>
+                <div class="telemetry-row">
+                  <div class="telemetry-item">
+                    <span class="t-label">Lines</span>
+                    <span id="p2-lines" class="t-value-sm mono">0</span>
+                  </div>
+                  <div class="telemetry-item">
+                    <span class="t-label">Sent</span>
+                    <span id="p2-sent" class="t-value-sm mono">0</span>
+                  </div>
+                </div>
+              </div>
+              <div class="glass-panel compact-card mobile-next-card">
+                <div class="card-head-tight">
+                  <span class="section-label">Next</span>
+                </div>
+                <canvas id="p2-next-mobile" width="76" height="60" class="mini-canvas-sm" aria-label="Opponent next piece"></canvas>
+              </div>
+            </aside>
+
+            <div class="board-frame glass-panel">
+              <div class="player-banner">
+                <span id="p2-banner-name" class="banner-name">NEXUS AI</span>
+                <span id="p2-banner-badge" class="banner-badge mono">BOT</span>
+              </div>
+              <div class="board-body">
+                <div class="garbage-meter" aria-label="Opponent incoming garbage lines">
+                  <div id="p2-garbage-fill" class="garbage-fill"></div>
+                </div>
+                <div id="p2-canvas-wrap" class="canvas-wrap">
+                  <canvas id="p2-canvas" width="300" height="600" aria-label="Opponent Tetris board"></canvas>
+                </div>
+              </div>
+            </div>
+
+            <aside class="side-rail right-rail" aria-label="Opponent next queue">
+              <div class="glass-panel compact-card next-card">
+                <span class="section-label">Next</span>
+                <canvas id="p2-next-canvas" width="108" height="220" class="next-canvas" aria-label="Opponent upcoming pieces"></canvas>
+              </div>
+              <div id="p2-keys-card" class="glass-panel compact-card keys-card">
+                <span class="section-label">Keys</span>
+                <div id="p2-keys-list" class="keys-list"></div>
+              </div>
+            </aside>
+          </div>
+        </div>
+
+        <!-- Touch controls for mobile / tablet / single-hand play -->
+        <div id="touch-controls" class="touch-pad" aria-label="Touch controls">
+          <button type="button" class="touch-btn" data-action="hold" aria-label="Hold piece">HOLD</button>
+          <button type="button" class="touch-btn" data-action="left" aria-label="Move left">
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <button type="button" class="touch-btn" data-action="softDrop" aria-label="Soft drop">
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <button type="button" class="touch-btn" data-action="right" aria-label="Move right">
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+          <button type="button" class="touch-btn" data-action="rotateCW" aria-label="Rotate clockwise">
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><polyline points="21 3 21 8 16 8"/></svg>
+          </button>
+          <button type="button" class="touch-btn span-2" data-action="rotateCCW" aria-label="Rotate counter-clockwise">
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><polyline points="3 3 3 8 8 8"/></svg>
+            CCW
+          </button>
+          <button type="button" class="touch-btn touch-primary span-3" data-action="hardDrop" aria-label="Hard drop">
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="4" x2="12" y2="16"/><polyline points="7 11 12 16 17 11"/><line x1="5" y1="20" x2="19" y2="20"/></svg>
+            HARD DROP
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Accessible live announcer -->
+    <div id="live-announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+  </div>
+
+  <!-- ==================== PAUSE / RESULT OVERLAY ==================== -->
+  <dialog id="game-dialog" class="nexus-dialog" aria-labelledby="dialog-title">
+    <div class="dialog-card">
+      <div id="dialog-eyebrow" class="hub-eyebrow">SYSTEM PAUSED</div>
+      <h2 id="dialog-title" class="dialog-title">Paused</h2>
+      <p id="dialog-subtitle" class="dialog-subtitle">Take a breather — your board is frozen safely.</p>
+
+      <div id="dialog-stats" class="dialog-stats hidden">
+        <div class="mini-stat">
+          <span class="mini-stat-label">Score</span>
+          <span id="d-score" class="mini-stat-val mono">0</span>
+        </div>
+        <div class="mini-stat">
+          <span class="mini-stat-label">Level</span>
+          <span id="d-level" class="mini-stat-val mono">1</span>
+        </div>
+        <div class="mini-stat">
+          <span class="mini-stat-label">Lines</span>
+          <span id="d-lines" class="mini-stat-val mono">0</span>
+        </div>
+        <div class="mini-stat">
+          <span class="mini-stat-label">XP Earned</span>
+          <span id="d-xp" class="mini-stat-val mono">+0</span>
+        </div>
+      </div>
+
+      <div class="dialog-actions">
+        <button id="dialog-primary-btn" type="button" class="primary-btn">Resume</button>
+        <button id="dialog-secondary-btn" type="button" class="secondary-btn">Restart</button>
+        <button id="dialog-hub-btn" type="button" class="ghost-btn">Back to Hub</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- ==================== PROFILES MODAL ==================== -->
+  <dialog id="profile-dialog" class="nexus-dialog profile-modal" aria-labelledby="profile-dialog-title">
+    <div class="dialog-card profile-dialog-card">
+      <div class="modal-header">
+        <div>
+          <div class="hub-eyebrow">PILOT REGISTRY</div>
+          <h2 id="profile-dialog-title" class="dialog-title">Player Profiles</h2>
+        </div>
+        <button id="profile-close-btn" type="button" class="icon-btn" aria-label="Close profiles modal">
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div class="profile-layout">
+        <!-- Existing Profiles List -->
+        <div class="profile-list-col">
+          <div class="card-head-tight">
+            <span class="section-label">Saved Pilots</span>
+            <button id="new-profile-btn" type="button" class="link-btn">+ New Pilot</button>
+          </div>
+          <div id="profile-list" class="profile-list"></div>
+          <div id="history-panel" class="history-panel">
+            <div class="section-label">Recent Missions</div>
+            <div id="history-list" class="history-list"></div>
+          </div>
+        </div>
+
+        <!-- Profile Editor / Creator Form -->
+        <form id="profile-form" class="profile-form" autocomplete="off">
+          <div id="form-mode-label" class="section-label">Create New Profile</div>
+
+          <div class="field">
+            <label for="profile-name-input" class="field-label">Callsign</label>
+            <input id="profile-name-input" type="text" maxlength="16" required placeholder="e.g. NOVA-7" class="nexus-input" />
+          </div>
+
+          <div class="field">
+            <span class="field-label">Emblem</span>
+            <div id="avatar-picker" class="avatar-picker" role="radiogroup" aria-label="Choose avatar emblem"></div>
+          </div>
+
+          <div class="field">
+            <span class="field-label">Badge Color</span>
+            <div id="color-picker" class="color-picker" role="radiogroup" aria-label="Choose badge color"></div>
+          </div>
+
+          <div class="field">
+            <label for="profile-diff-select" class="field-label">Preferred Difficulty</label>
+            <select id="profile-diff-select" class="nexus-select">
+              <option value="relaxed">Relaxed</option>
+              <option value="classic" selected>Classic</option>
+              <option value="pro">Pro</option>
+              <option value="apex">Apex</option>
+            </select>
+          </div>
+
+          <div class="form-actions">
+            <button id="save-profile-btn" type="submit" class="primary-btn">Create Profile</button>
+            <button id="delete-profile-btn" type="button" class="danger-btn hidden">Delete</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- ==================== CONTROLS MODAL ==================== -->
+  <dialog id="controls-dialog" class="nexus-dialog" aria-labelledby="controls-dialog-title">
+    <div class="dialog-card">
+      <div class="modal-header">
+        <div>
+          <div class="hub-eyebrow">INPUT MAP</div>
+          <h2 id="controls-dialog-title" class="dialog-title">Controls</h2>
+        </div>
+        <button id="controls-close-btn" type="button" class="icon-btn" aria-label="Close controls modal">
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div class="controls-columns">
+        <div class="controls-group">
+          <div class="section-label">Solo / VS AI</div>
+          <ul>
+            <li><span>Move</span><span><kbd class="kbd">←</kbd> <kbd class="kbd">→</kbd></span></li>
+            <li><span>Rotate CW</span><span><kbd class="kbd">↑</kbd> <kbd class="kbd">X</kbd></span></li>
+            <li><span>Rotate CCW</span><span><kbd class="kbd">Z</kbd></span></li>
+            <li><span>Soft Drop</span><span><kbd class="kbd">↓</kbd></span></li>
+            <li><span>Hard Drop</span><span><kbd class="kbd">Space</kbd></span></li>
+            <li><span>Hold Piece</span><span><kbd class="kbd">C</kbd> <kbd class="kbd">Shift</kbd></span></li>
+            <li><span>Pause</span><span><kbd class="kbd">P</kbd> <kbd class="kbd">Esc</kbd></span></li>
+          </ul>
+        </div>
+        <div class="controls-group">
+          <div class="section-label">2P Local VS (Shared Keyboard)</div>
+          <ul>
+            <li><span>P1 Move</span><span><kbd class="kbd">A</kbd> <kbd class="kbd">D</kbd></span></li>
+            <li><span>P1 Rotate CW/CCW</span><span><kbd class="kbd">W</kbd> / <kbd class="kbd">Q</kbd></span></li>
+            <li><span>P1 Soft / Hard</span><span><kbd class="kbd">S</kbd> / <kbd class="kbd">Space</kbd></span></li>
+            <li><span>P1 Hold</span><span><kbd class="kbd">E</kbd></span></li>
+            <li><span>P2 Move</span><span><kbd class="kbd">←</kbd> <kbd class="kbd">→</kbd></span></li>
+            <li><span>P2 Rotate CW/CCW</span><span><kbd class="kbd">↑</kbd> / <kbd class="kbd">/</kbd></span></li>
+            <li><span>P2 Soft / Hard / Hold</span><span><kbd class="kbd">↓</kbd> / <kbd class="kbd">Enter</kbd> / <kbd class="kbd">Shift</kbd></span></li>
+          </ul>
+        </div>
+      </div>
+
+      <p class="dialog-note">On touchscreens, use the bottom tactile pad or swipe directly on the playfield (tap to rotate, swipe up for hard drop).</p>
+    </div>
+  </dialog>
+
+  <script src="game.js"></script>
+</body>
+</html>

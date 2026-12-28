@@ -1,0 +1,12 @@
+node_modules/
+desktop/node_modules/
+desktop/release/
+dist/*.apk
+dist/*.idsig
+android/build-direct/
+android/build-release/
+android/app/build/
+android/.gradle/
+android/release.keystore
+*.log
+.DS_Store

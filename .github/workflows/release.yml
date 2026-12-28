@@ -1,0 +1,65 @@
+name: Build Tetris Nexus Apps
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: android-actions/setup-android@v3
+      - name: Sync web assets
+        run: |
+          mkdir -p android/app/src/main/assets/www
+          cp web/index.html web/styles.css web/game.js android/app/src/main/assets/www/
+      - name: Build Android APK
+        working-directory: android
+        run: gradle --no-daemon assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tetris-nexus-android-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            cmd: npm run dist:linux
+          - os: windows-latest
+            cmd: npm run dist:win
+          - os: macos-latest
+            cmd: npm run dist:mac
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Sync web assets
+        shell: bash
+        run: |
+          mkdir -p desktop/www
+          cp web/index.html web/styles.css web/game.js desktop/www/
+      - name: Install & Package
+        working-directory: desktop
+        run: |
+          npm install
+          ${{ matrix.cmd }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tetris-nexus-${{ matrix.os }}
+          path: |
+            desktop/release/*.exe
+            desktop/release/*.dmg
+            desktop/release/*.AppImage
+            desktop/release/*.zip

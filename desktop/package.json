@@ -1,0 +1,45 @@
+{
+  "name": "tetris-nexus-desktop",
+  "productName": "Tetris Nexus",
+  "version": "1.0.0",
+  "description": "Futuristic 100-level Tetris with shifting biomes, difficulty levels, player profiles, and multiplayer.",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist:linux": "electron-builder --linux AppImage zip --x64",
+    "dist:win": "electron-builder --win nsis portable --x64",
+    "dist:mac": "electron-builder --mac dmg zip --arm64 --x64",
+    "dist:dir": "electron-builder --dir"
+  },
+  "devDependencies": {
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.tetrisnexus.desktop",
+    "productName": "Tetris Nexus",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "main.js",
+      "icon.png",
+      "www/**/*",
+      "package.json"
+    ],
+    "linux": {
+      "target": ["AppImage", "zip"],
+      "category": "Game",
+      "icon": "icon.png"
+    },
+    "win": {
+      "target": ["nsis", "portable"],
+      "icon": "icon.png"
+    },
+    "mac": {
+      "target": ["dmg", "zip"],
+      "category": "public.app-category.games",
+      "icon": "icon.png"
+    }
+  }
+}
